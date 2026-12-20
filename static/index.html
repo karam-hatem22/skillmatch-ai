@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillMatch AI — مطابقة المهارات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS Variables ===== */
+    :root {
+      --green-dark:   #0a5c3a;
+      --green-main:   #1a7a52;
+      --green-mid:    #2ea86e;
+      --green-light:  #4ecb8e;
+      --green-pale:   #d4f5e8;
+      --green-bg:     #f0faf5;
+      --white:        #ffffff;
+      --gray-50:      #f8f9fa;
+      --gray-100:     #e9ecef;
+      --gray-200:     #dee2e6;
+      --gray-400:     #adb5bd;
+      --gray-600:     #6c757d;
+      --gray-800:     #343a40;
+      --text-main:    #1a1a2e;
+      --text-muted:   #5a6a7a;
+      --radius:       12px;
+      --radius-sm:    8px;
+      --shadow:       0 2px 16px rgba(26,122,82,0.10);
+      --shadow-lg:    0 8px 32px rgba(26,122,82,0.15);
+      --transition:   0.2s ease;
+    }
+
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+      background: var(--green-bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    body.ltr { direction: ltr; text-align: left; }
+    body.rtl { direction: rtl; text-align: right; }
+
+    a { color: var(--green-main); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ===== Navbar ===== */
+    nav {
+      background: linear-gradient(135deg, var(--green-dark), var(--green-main));
+      color: var(--white);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .nav-logo svg { width: 32px; height: 32px; }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .lang-btn {
+      background: rgba(255,255,255,0.15);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 6px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: background var(--transition);
+    }
+    .lang-btn:hover { background: rgba(255,255,255,0.25); }
+
+    /* ===== Tabs ===== */
+    .tabs-nav {
+      background: var(--white);
+      border-bottom: 2px solid var(--gray-100);
+      display: flex;
+      padding: 0 2rem;
+      overflow-x: auto;
+      gap: 0;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 16px 20px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all var(--transition);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn:hover { color: var(--green-main); }
+    .tab-btn.active { color: var(--green-main); border-bottom-color: var(--green-main); font-weight: 600; }
+    .tab-icon { font-size: 1.1em; }
+
+    /* ===== Layout ===== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== Skill Input ===== */
+    .skill-input-wrapper {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+    .skill-tags {
+      min-height: 52px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      cursor: text;
+      transition: border-color var(--transition);
+      background: var(--white);
+    }
+    .skill-tags:focus-within { border-color: var(--green-main); }
+    .skill-tag {
+      background: var(--green-pale);
+      color: var(--green-dark);
+      border-radius: 20px;
+      padding: 3px 10px 3px 12px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+    }
+    .skill-tag .remove {
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      opacity: 0.6;
+      transition: opacity var(--transition);
+    }
+    .skill-tag .remove:hover { opacity: 1; }
+    #skill-input {
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      flex: 1;
+      min-width: 160px;
+      background: transparent;
+    }
+    .autocomplete-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0; right: 0;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-top: none;
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      z-index: 50;
+      max-height: 220px;
+      overflow-y: auto;
+      display: none;
+    }
+    .autocomplete-dropdown.open { display: block; }
+    .autocomplete-item {
+      padding: 9px 14px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      border-bottom: 1px solid var(--gray-100);
+      transition: background var(--transition);
+    }
+    .autocomplete-item:hover, .autocomplete-item.selected { background: var(--green-bg); }
+    .autocomplete-item:last-child { border-bottom: none; }
+    .autocomplete-type {
+      font-size: 0.75rem;
+      color: var(--gray-400);
+      margin-inline-start: 6px;
+    }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 22px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.925rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all var(--transition);
+    }
+    .btn-primary {
+      background: var(--green-main);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: var(--white);
+      color: var(--green-main);
+      border: 2px solid var(--green-main);
+    }
+    .btn-secondary:hover { background: var(--green-bg); }
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* ===== Loading ===== */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: var(--white);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading .spinner { display: block; }
+    .loading .btn-text { display: none; }
+
+    /* ===== Results ===== */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+    .result-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--gray-100);
+      overflow: hidden;
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .result-card:hover { border-color: var(--green-light); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .result-card.expanded { border-color: var(--green-main); }
+    .result-header {
+      padding: 1rem 1.25rem;
+      background: linear-gradient(135deg, var(--green-bg), var(--white));
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .result-rank {
+      width: 32px; height: 32px;
+      background: var(--green-main);
+      color: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .result-title { font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
+    .result-family { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .match-pct {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--green-main);
+      flex-shrink: 0;
+    }
+    .progress-bar-wrap { padding: 0 1.25rem 0.6rem; }
+    .progress-bar {
+      height: 6px;
+      background: var(--gray-100);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green-mid), var(--green-light));
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+    .result-body { padding: 1rem 1.25rem; }
+    .result-skills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .skill-chip {
+      background: var(--green-pale);
+      color: var(--green-dark);
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .skill-chip.missing {
+      background: #fff0f0;
+      color: #c0392b;
+    }
+    .skill-chip.optional {
+      background: #fff8e1;
+      color: #856404;
+    }
+    .result-detail { margin-top: 10px; border-top: 1px solid var(--gray-100); padding-top: 10px; display: none; }
+    .result-card.expanded .result-detail { display: block; }
+    .detail-section { margin-bottom: 12px; }
+    .detail-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+    .xai-text {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      background: var(--green-bg);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border-inline-start: 3px solid var(--green-main);
+      line-height: 1.65;
+    }
+    .learning-step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 7px;
+    }
+    .step-num {
+      width: 24px; height: 24px;
+      background: var(--green-main);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-text { font-size: 0.84rem; }
+    .step-priority {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .step-priority.Essential { background: #ffeaea; color: #c0392b; }
+    .step-priority.Optional  { background: #fff8e1; color: #856404; }
+    .salary-band {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-pale);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--green-dark);
+    }
+    .similar-job-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 0.84rem;
+    }
+    .similar-job-item:last-child { border-bottom: none; }
+    .sim-score { color: var(--green-main); font-weight: 600; font-size: 0.8rem; }
+
+    /* ===== Tab 2: Skill Gap ===== */
+    .occ-search-wrapper {
+      position: relative;
+      width: 100%;
+    }
+    .occ-select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      background: var(--white);
+      transition: border-color var(--transition);
+    }
+    .occ-select:focus { border-color: var(--green-main); }
+    .gap-chart {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .gap-metric {
+      flex: 1;
+      min-width: 140px;
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--green-main);
+    }
+    .gap-metric-value { font-size: 2rem; font-weight: 700; color: var(--green-main); }
+    .gap-metric-label { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+    .path-list { list-style: none; }
+    .path-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .path-item:last-child { border-bottom: none; }
+    .path-step-num {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--green-mid), var(--green-dark));
+      color: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .path-skill-name { font-weight: 600; font-size: 0.9rem; }
+    .path-skill-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ===== Tab 3: Resume ===== */
+    .resume-textarea {
+      width: 100%;
+      min-height: 240px;
+      padding: 14px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.875rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color var(--transition);
+      line-height: 1.65;
+    }
+    .resume-textarea:focus { border-color: var(--green-main); }
+    .extracted-skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 1rem;
+    }
+    .extracted-skill-card {
+      background: var(--white);
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      transition: all var(--transition);
+    }
+    .extracted-skill-card:hover { border-color: var(--green-light); background: var(--green-bg); }
+    .extracted-skill-name { font-size: 0.875rem; font-weight: 600; }
+    .extracted-skill-conf {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .conf-bar { flex: 1; height: 4px; background: var(--gray-100); border-radius: 2px; overflow: hidden; }
+    .conf-fill { height: 100%; background: var(--green-mid); border-radius: 2px; }
+    .conf-label { font-size: 0.72rem; color: var(--text-muted); }
+    .match-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+    .match-badge.exact { background: var(--green-pale); color: var(--green-dark); }
+    .match-badge.fuzzy { background: #fff0d6; color: #856404; }
+    .match-badge.token { background: #e8f4fd; color: #0d6efd; }
+    .use-skills-btn {
+      margin-top: 1rem;
+    }
+
+    /* ===== Tab 4: Insights ===== */
+    .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 768px) { .insights-grid { grid-template-columns: 1fr; } }
+    .bar-chart { margin-top: 0.5rem; }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .bar-label { width: 160px; font-size: 0.8rem; text-align: end; flex-shrink: 0; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 20px; background: var(--gray-100); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--green-mid), var(--green-light)); border-radius: 4px; transition: width 1s ease; }
+    .bar-count { width: 40px; font-size: 0.78rem; color: var(--text-muted); flex-shrink: 0; }
+    .cluster-list { margin-top: 0.5rem; }
+    .cluster-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .cluster-item:last-child { border-bottom: none; }
+    .cluster-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .cluster-name { font-size: 0.875rem; font-weight: 500; flex: 1; }
+    .cluster-size { font-size: 0.78rem; color: var(--text-muted); }
+    .family-chart { margin-top: 0.5rem; }
+
+    /* ===== Alerts ===== */
+    .alert {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+    .alert-info { background: #e8f4fd; color: #0a4a8f; border-inline-start: 4px solid #0d6efd; }
+    .alert-success { background: var(--green-bg); color: var(--green-dark); border-inline-start: 4px solid var(--green-main); }
+    .alert-warning { background: #fff8e1; color: #856404; border-inline-start: 4px solid #ffc107; }
+    .alert-error { background: #ffeaea; color: #c0392b; border-inline-start: 4px solid #dc3545; }
+
+    /* ===== Misc ===== */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state p { font-size: 0.95rem; }
+    .text-muted { color: var(--text-muted); }
+    .text-small { font-size: 0.82rem; }
+    .row { display: flex; gap: 1rem; align-items: center; }
+    .flex-1 { flex: 1; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mb-1 { margin-bottom: 0.5rem; }
+    .hidden { display: none !important; }
+    .section-heading {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.4rem;
+    }
+    .section-sub { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .stats-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .stat-pill {
+      background: var(--white);
+      border: 1px solid var(--gray-100);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
+    }
+    .stat-pill strong { color: var(--green-main); }
+
+    /* ===== CV Upload ===== */
+    #cv-drop-zone:hover { background: var(--green-pale) !important; border-color: var(--green-dark) !important; }
+    #cv-drop-zone.drag-over { background: var(--green-pale) !important; border-color: var(--green-dark) !important; transform: scale(1.01); }
+    .cv-rec-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--gray-100); margin-bottom: 8px;
+      background: var(--white);
+    }
+    .cv-rec-row:hover { background: var(--green-bg); }
+    .cv-rec-rank { width: 28px; height: 28px; border-radius: 50%; background: var(--green-main); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+    .cv-rec-info { flex: 1; padding: 0 12px; }
+    .cv-rec-title { font-weight: 700; font-size: 0.95rem; }
+    .cv-rec-family { font-size: 0.8rem; color: var(--text-muted); }
+    .cv-rec-match { font-weight: 700; color: var(--green-main); font-size: 1.1rem; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 600px) {
+      .container { padding: 1rem; }
+      .results-grid { grid-template-columns: 1fr; }
+      .gap-chart { flex-direction: column; }
+      nav { padding: 0 1rem; }
+      .tabs-nav { padding: 0 0.5rem; }
+      .tab-btn { padding: 12px 12px; font-size: 0.82rem; }
+    }
+
+    /* ===== Career Path ===== */
+    .milestone {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      background: var(--gray-50); border: 1px solid var(--gray-100);
+    }
+    .milestone.done { background: var(--green-bg); border-color: var(--green-pale); }
+    .milestone-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--gray-200); color: var(--gray-600);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+    }
+    .milestone.done .milestone-dot { background: var(--green-main); color: white; }
+    .milestone-label { font-weight: 600; font-size: 0.9rem; }
+    .milestone-pct { font-size: 0.8rem; color: var(--text-muted); }
+    .career-stage {
+      border: 1px solid var(--gray-100); border-radius: var(--radius-sm);
+      padding: 1rem; margin-bottom: 1rem;
+    }
+    .stage-header {
+      display: flex; align-items: flex-start; gap: 12px; margin-bottom: 0.75rem;
+    }
+    .stage-num {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--green-main); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem; flex-shrink: 0;
+    }
+    .stage-title { font-weight: 700; font-size: 0.95rem; }
+    .stage-skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.5rem; }
+    .stage-skill-item {
+      background: var(--green-bg); border: 1px solid var(--green-pale);
+      border-radius: var(--radius-sm); padding: 6px 10px; min-width: 120px;
+    }
+    .stage-skill-name { font-weight: 600; font-size: 0.85rem; }
+  </style>
+</head>
+<body class="rtl" id="body">
+
+<!-- ===== Navbar ===== -->
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="16" cy="16" r="15" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+      <path d="M8 20l5-5 4 4 7-8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="8" cy="20" r="2" fill="white"/>
+      <circle cx="13" cy="15" r="2" fill="white"/>
+      <circle cx="17" cy="19" r="2" fill="white"/>
+      <circle cx="24" cy="12" r="2" fill="white"/>
+    </svg>
+    <span id="nav-title">SkillMatch AI</span>
+  </div>
+  <div class="nav-actions">
+    <button class="lang-btn" onclick="toggleLang()" id="lang-btn">EN</button>
+  </div>
+</nav>
+
+<!-- ===== Tabs Navigation ===== -->
+<div class="tabs-nav" id="tabs-nav">
+  <button class="tab-btn active" onclick="switchTab('tab-match')" id="btn-tab-match">
+    <span class="tab-icon">🎯</span>
+    <span data-ar="مطابقة المهارات" data-en="Skill Match">مطابقة المهارات</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('tab-gap')" id="btn-tab-gap">
+    <span class="tab-icon">📊</span>
+    <span data-ar="تحليل الفجوة" data-en="Skill Gap">تحليل الفجوة</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('tab-resume')" id="btn-tab-resume">
+    <span class="tab-icon">📄</span>
+    <span data-ar="تحليل السيرة الذاتية" data-en="Resume Parser">تحليل السيرة الذاتية</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('tab-insights')" id="btn-tab-insights">
+    <span class="tab-icon">🌐</span>
+    <span data-ar="سوق العمل" data-en="Market Insights">سوق العمل</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('tab-career')" id="btn-tab-career">
+    <span class="tab-icon">🗺️</span>
+    <span data-ar="مسار المهني" data-en="Career Path">المسار المهني</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('tab-cv')" id="btn-tab-cv">
+    <span class="tab-icon">📄</span>
+    <span data-ar="رفع السيرة الذاتية" data-en="Upload CV">رفع السيرة الذاتية</span>
+  </button>
+</div>
+
+<!-- ===== Main Content ===== -->
+<main class="container">
+
+  <!-- ==================== TAB 1: Skill Match ==================== -->
+  <div class="tab-panel active" id="tab-match">
+    <h1 class="section-heading" data-ar="مطابقة المهارات بالوظائف" data-en="Match Skills to Jobs">مطابقة المهارات بالوظائف</h1>
+    <p class="section-sub" data-ar="أدخل مهاراتك وسيوصي الذكاء الاصطناعي بأفضل الوظائف المناسبة لك" data-en="Enter your skills and AI will recommend the best matching jobs for you.">أدخل مهاراتك وسيوصي الذكاء الاصطناعي بأفضل الوظائف المناسبة لك</p>
+
+    <div class="card">
+      <div class="card-title">
+        🎓 <span data-ar="أدخل مهاراتك" data-en="Enter Your Skills">أدخل مهاراتك</span>
+      </div>
+      <div class="skill-input-wrapper">
+        <div class="skill-tags" id="skill-tags-container" onclick="document.getElementById('skill-input').focus()">
+          <input type="text" id="skill-input" placeholder="ابدأ بالكتابة… / Start typing…" autocomplete="off" />
+        </div>
+        <div class="autocomplete-dropdown" id="autocomplete-list"></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" id="recommend-btn" onclick="runRecommend()">
+          <div class="spinner"></div>
+          <span class="btn-text" data-ar="🔍 ابحث عن وظائف" data-en="🔍 Find Jobs">🔍 ابحث عن وظائف</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="clearSkills()">
+          <span data-ar="مسح" data-en="Clear">مسح</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="loadSampleSkills()">
+          <span data-ar="مثال" data-en="Example">مثال</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="match-stats" class="stats-row hidden"></div>
+    <div id="match-results" class="results-grid"></div>
+    <div id="match-empty" class="empty-state">
+      <div class="icon">🧭</div>
+      <p data-ar="أدخل مهاراتك أعلاه ثم اضغط ابحث عن وظائف للحصول على توصيات مخصصة" data-en="Enter your skills above and press Find Jobs to get personalised recommendations.">أدخل مهاراتك أعلاه ثم اضغط ابحث عن وظائف للحصول على توصيات مخصصة</p>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: Skill Gap ==================== -->
+  <div class="tab-panel" id="tab-gap">
+    <h1 class="section-heading" data-ar="تحليل فجوة المهارات" data-en="Skill Gap Analysis">تحليل فجوة المهارات</h1>
+    <p class="section-sub" data-ar="اختر وظيفة مستهدفة واكتشف المهارات التي تحتاج إلى تطويرها" data-en="Select a target job and discover which skills you need to develop.">اختر وظيفة مستهدفة واكتشف المهارات التي تحتاج إلى تطويرها</p>
+
+    <div id="gap-alerts"></div>
+
+    <div class="card">
+      <div class="card-title">🎯 <span data-ar="اختر وظيفة مستهدفة" data-en="Choose a Target Job">اختر وظيفة مستهدفة</span></div>
+      <div class="occ-search-wrapper">
+<input type="text" id="occ-search" class="occ-select" placeholder="ابحث عن وظيفة… / Search occupation…" oninput="searchOccupations()" autocomplete="off" />
+<div id="occ-dropdown" class="autocomplete-dropdown"></div>
+      </div>
+      <div id="selected-occ-display" class="hidden mt-2">
+        <span class="skill-chip" id="selected-occ-chip"></span>
+      </div>
+      <div class="mt-2 row">
+        <button class="btn btn-primary" onclick="runGapAnalysis()">
+          <span data-ar="تحليل الفجوة" data-en="Analyse Gap">تحليل الفجوة</span>
+        </button>
+        <span class="text-small text-muted" data-ar="(يستخدم المهارات المدخلة في تبويب المطابقة)" data-en="(Uses skills entered in Skill Match tab)">(يستخدم المهارات المدخلة في تبويب المطابقة)</span>
+      </div>
+    </div>
+
+    <div id="gap-results" class="hidden">
+      <div class="gap-chart" id="gap-metrics"></div>
+      <div class="card">
+        <div class="card-title">📋 <span data-ar="مسار التعلم المقترح" data-en="Suggested Learning Path">مسار التعلم المقترح</span></div>
+        <ul class="path-list" id="gap-learning-path"></ul>
+      </div>
+      <div class="card">
+        <div class="card-title">🔴 <span data-ar="المهارات الأساسية المفقودة" data-en="Missing Essential Skills">المهارات الأساسية المفقودة</span></div>
+        <div id="gap-missing-essential" class="result-skills"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🟡 <span data-ar="المهارات الاختيارية المفقودة" data-en="Missing Optional Skills">المهارات الاختيارية المفقودة</span></div>
+        <div id="gap-missing-optional" class="result-skills"></div>
+      </div>
+    </div>
+    <div id="gap-empty" class="empty-state">
+      <div class="icon">📊</div>
+      <p data-ar="اختر وظيفة وحلل الفجوة" data-en="Select an occupation and analyse your skill gap.">اختر وظيفة وحلل الفجوة</p>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: Resume Parser ==================== -->
+  <div class="tab-panel" id="tab-resume">
+    <h1 class="section-heading" data-ar="تحليل السيرة الذاتية" data-en="Resume Parser">تحليل السيرة الذاتية</h1>
+    <p class="section-sub" data-ar="الصق نص سيرتك الذاتية وسيستخرج الذكاء الاصطناعي مهاراتك تلقائياً" data-en="Paste your CV text and AI will automatically extract your skills.">الصق نص سيرتك الذاتية وسيستخرج الذكاء الاصطناعي مهاراتك تلقائياً</p>
+
+    <div class="card">
+      <div class="card-title">📝 <span data-ar="نص السيرة الذاتية" data-en="CV Text">نص السيرة الذاتية</span></div>
+      <textarea id="cv-textarea" class="resume-textarea" placeholder="الصق نص سيرتك الذاتية هنا… / Paste your CV text here…"></textarea>
+      <div class="mt-2 row">
+        <button class="btn btn-primary" id="parse-btn" onclick="runResumeParse()">
+          <div class="spinner"></div>
+          <span class="btn-text" data-ar="🔍 استخراج المهارات" data-en="🔍 Extract Skills">🔍 استخراج المهارات</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="loadSampleCV()">
+          <span data-ar="مثال" data-en="Sample CV">مثال</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="resume-results" class="hidden">
+      <div class="alert alert-success" id="resume-summary"></div>
+      <div class="card">
+        <div class="card-title">✅ <span data-ar="المهارات المستخرجة" data-en="Extracted Skills">المهارات المستخرجة</span></div>
+        <div class="extracted-skills-grid" id="extracted-skills-grid"></div>
+        <button class="btn btn-primary use-skills-btn" onclick="useExtractedSkills()">
+          <span data-ar="استخدام هذه المهارات في تبويب المطابقة" data-en="Use These Skills in Skill Match">استخدام هذه المهارات في تبويب المطابقة</span>
+        </button>
+      </div>
+    </div>
+    <div id="resume-empty" class="empty-state">
+      <div class="icon">📄</div>
+      <p data-ar="الصق نص سيرتك الذاتية وسنستخرج المهارات" data-en="Paste your CV text and we'll extract your skills.">الصق نص سيرتك الذاتية وسنستخرج المهارات</p>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: Market Insights ==================== -->
+  <div class="tab-panel" id="tab-insights">
+    <h1 class="section-heading" data-ar="رؤى سوق العمل" data-en="Job Market Insights">رؤى سوق العمل</h1>
+    <p class="section-sub" data-ar="المهارات الأكثر طلباً وتوزيع الوظائف حسب المجموعات والعائلات المهنية" data-en="Most in-demand skills and job distribution by clusters and career families.">المهارات الأكثر طلباً وتوزيع الوظائف حسب المجموعات والعائلات المهنية</p>
+
+    <div id="insights-loading" class="empty-state">
+      <div class="icon">⏳</div>
+      <p data-ar="جاري تحميل البيانات…" data-en="Loading insights…">جاري تحميل البيانات…</p>
+    </div>
+    <div id="insights-content" class="hidden">
+      <div class="stats-row" id="insights-stats"></div>
+      <div class="insights-grid">
+        <div class="card">
+          <div class="card-title">🔥 <span data-ar="أكثر المهارات طلباً" data-en="Top In-Demand Skills">أكثر المهارات طلباً</span></div>
+          <div class="bar-chart" id="top-skills-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🏢 <span data-ar="توزيع العائلات المهنية" data-en="Career Family Distribution">توزيع العائلات المهنية</span></div>
+          <div class="family-chart" id="family-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🌐 <span data-ar="مجموعات الوظائف (K-Means)" data-en="Occupation Clusters (K-Means)">مجموعات الوظائف (K-Means)</span></div>
+          <div class="cluster-list" id="cluster-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 7: CV Upload ==================== -->
+  <div class="tab-panel" id="tab-cv">
+    <h1 class="section-heading" data-ar="رفع السيرة الذاتية" data-en="Upload CV">رفع السيرة الذاتية</h1>
+    <p class="section-sub" data-ar="ارفع ملف CV بصيغة PDF أو Word والذكاء الاصطناعي سيستخرج مهاراتك ويرشح لك الوظائف" data-en="Upload your CV (PDF or Word) and AI will extract your skills and recommend jobs.">ارفع ملف CV بصيغة PDF أو Word والذكاء الاصطناعي سيستخرج مهاراتك ويرشح لك الوظائف</p>
+
+    <div id="cv-alerts"></div>
+
+    <!-- Upload area -->
+    <div class="card">
+      <div class="card-title">📎 <span data-ar="اختر ملف السيرة الذاتية" data-en="Choose CV File">اختر ملف السيرة الذاتية</span></div>
+
+      <div id="cv-drop-zone" onclick="document.getElementById('cv-file-input').click()"
+        style="border:2px dashed var(--green-mid);border-radius:var(--radius);padding:3rem;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--green-bg)">
+        <div style="font-size:3rem;margin-bottom:0.5rem">📄</div>
+        <div style="font-weight:600;font-size:1.1rem;color:var(--green-dark)" data-ar="اسحب ملفك هنا أو اضغط للاختيار" data-en="Drag & drop or click to choose">اسحب ملفك هنا أو اضغط للاختيار</div>
+        <div style="color:var(--text-muted);font-size:0.85rem;margin-top:0.4rem">PDF, DOCX — max 10 MB</div>
+      </div>
+      <input type="file" id="cv-file-input" accept=".pdf,.docx,.txt" style="display:none" onchange="handleCVFile(this.files[0])">
+
+      <div id="cv-file-info" style="display:none;margin-top:1rem;padding:12px;background:var(--green-bg);border-radius:var(--radius-sm);display:flex;align-items:center;gap:10px">
+        <span style="font-size:1.5rem">📄</span>
+        <div>
+          <div id="cv-filename" style="font-weight:600"></div>
+          <div id="cv-filesize" style="font-size:0.8rem;color:var(--text-muted)"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="cv-upload-btn" style="margin-top:1rem;display:none" onclick="uploadCV()">
+        <div class="spinner"></div>
+        <span class="btn-text" data-ar="🔍 استخرج المهارات ورشح وظائف" data-en="🔍 Extract Skills & Recommend Jobs">🔍 استخرج المهارات ورشح وظائف</span>
+      </button>
+    </div>
+
+    <!-- Results -->
+    <div id="cv-results" style="display:none">
+
+      <!-- Skills found -->
+      <div class="card">
+        <div class="card-title">✅ <span id="cv-skills-title">المهارات المستخرجة</span></div>
+        <div id="cv-skill-types" class="nut-pills" style="margin-bottom:1rem"></div>
+        <div id="cv-skills-grid" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="card">
+        <div class="card-title">💼 <span data-ar="الوظائف المقترحة بناءً على سيرتك الذاتية" data-en="Recommended Jobs Based on Your CV">الوظائف المقترحة بناءً على سيرتك الذاتية</span></div>
+        <div id="cv-recommendations"></div>
+      </div>
+
+      <!-- Text preview -->
+      <div class="card">
+        <div class="card-title" style="cursor:pointer" onclick="toggleCVPreview()">
+          📝 <span data-ar="معاينة النص المستخرج" data-en="Extracted Text Preview">معاينة النص المستخرج</span>
+          <span id="cv-preview-toggle" style="margin-right:auto;font-size:0.8rem;color:var(--text-muted)">▼ إظهار</span>
+        </div>
+        <div id="cv-text-preview" style="display:none;font-size:0.82rem;color:var(--text-muted);background:var(--gray-50);padding:12px;border-radius:var(--radius-sm);white-space:pre-wrap;max-height:200px;overflow:auto"></div>
+      </div>
+
+    </div>
+  </div>
+  <div class="tab-panel" id="tab-career">
+    <h1 class="section-heading" data-ar="المسار المهني" data-en="Career Path">المسار المهني</h1>
+    <p class="section-sub" data-ar="اختر وظيفة هدف وشوف المسار الكامل من مهاراتك الحالية للوظيفة" data-en="Choose a target job and see the full path from your current skills to that job.">اختر وظيفة هدف وشوف المسار الكامل من مهاراتك الحالية للوظيفة</p>
+
+    <div id="career-alerts"></div>
+
+    <div class="card">
+      <div class="card-title">🎯 <span data-ar="اختر وظيفتك المستهدفة" data-en="Choose Target Job">اختر وظيفتك المستهدفة</span></div>
+      <select class="form-input" id="career-occ-select" style="margin-bottom:1rem">
+        <option value="">-- اختر وظيفة --</option>
+      </select>
+      <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem" data-ar="المهارات المستخدمة من تاب المطابقة" data-en="Skills used from the Match tab">المهارات المستخدمة من تاب المطابقة</div>
+      <button class="btn btn-primary" id="career-path-btn" onclick="runCareerPath()">
+        <div class="spinner"></div>
+        <span class="btn-text" data-ar="🗺️ ابدأ المسار" data-en="🗺️ Show Path">🗺️ ابدأ المسار</span>
+      </button>
+    </div>
+
+    <div class="card" id="career-progress-wrap" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+        <div>
+          <strong id="career-target-title" style="font-size:1.1rem"></strong>
+          <span class="badge" id="career-family-badge" style="margin-right:8px"></span>
+        </div>
+        <span id="career-progress-label" style="font-size:0.85rem;color:var(--text-muted)"></span>
+      </div>
+      <div style="background:var(--gray-100);border-radius:999px;height:12px;overflow:hidden">
+        <div id="career-progress-bar" style="height:100%;background:linear-gradient(90deg,var(--green-main),var(--green-light));border-radius:999px;transition:width 0.6s ease;width:0%"></div>
+      </div>
+      <p id="career-summary" style="margin-top:0.75rem;font-size:0.875rem;color:var(--text-muted)"></p>
+    </div>
+
+    <div class="card" id="career-milestones-card" style="display:none">
+      <div class="card-title">🏁 <span data-ar="المحطات الرئيسية" data-en="Milestones">المحطات الرئيسية</span></div>
+      <div id="career-milestones" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✅ <span data-ar="المهارات التي تمتلكها بالفعل" data-en="Skills You Already Have">المهارات التي تمتلكها بالفعل</span></div>
+      <div id="career-have-skills" class="skills-display"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 <span data-ar="مراحل التعلم" data-en="Learning Stages">مراحل التعلم</span></div>
+      <div id="career-stages"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ===== JavaScript ===== -->
+<script>
+// ============================================================
+// State
+// ============================================================
+const state = {
+  lang: 'ar',
+  skills: [],
+  allSkills: [],
+  extractedSkills: [],
+  insightsLoaded: false,
+  careerOccLoaded: false,
+  selectedSkills: [],
+  selectedOccUri: '',
+  selectedOccLabel: '',
+};
+
+const API = '';   // same origin
+
+// ============================================================
+// Language Toggle
+// ============================================================
+function toggleLang() {
+  state.lang = state.lang === 'ar' ? 'en' : 'ar';
+  const isAr = state.lang === 'ar';
+  document.getElementById('body').className = isAr ? 'rtl' : 'ltr';
+  document.getElementById('body').setAttribute('lang', state.lang);
+  document.getElementById('lang-btn').textContent = isAr ? 'EN' : 'عربي';
+
+  // Update all bilingual elements
+  document.querySelectorAll('[data-ar]').forEach(el => {
+    el.textContent = isAr ? el.dataset.ar : el.dataset.en;
+  });
+  // Update placeholder
+  document.getElementById('skill-input').placeholder = isAr ? 'ابدأ بالكتابة…' : 'Start typing…';
+  document.getElementById('occ-search').placeholder = isAr ? 'ابحث عن وظيفة…' : 'Search occupation…';
+  document.getElementById('cv-textarea').placeholder = isAr ? 'الصق نص سيرتك الذاتية هنا…' : 'Paste your CV text here…';
+}
+
+// ============================================================
+// Tab Switching
+// ============================================================
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btn = document.getElementById('btn-' + id);
+  if (btn) btn.classList.add('active');
+
+  if (id === 'tab-insights' && !state.insightsLoaded) loadInsights();
+  if (id === 'tab-career' && !state.careerOccLoaded) loadCareerOccupations();
+}
+
+// ============================================================
+// Skill Input & Autocomplete
+// ============================================================
+async function fetchAllSkills() {
+  if (state.allSkills.length > 0) return;
+  try {
+    const r = await fetch(`${API}/api/skills?limit=500`);
+    const data = await r.json();
+    state.allSkills = data.skills || [];
+  } catch (e) { console.warn('Skills fetch failed', e); }
+}
+fetchAllSkills();
+
+const skillInput = document.getElementById('skill-input');
+const autocompleteList = document.getElementById('autocomplete-list');
+let acIndex = -1;
+let acRequestId = 0;
+let acTimer = null;
+
+skillInput.addEventListener('input', () => {
+  const q = skillInput.value.trim();
+  const requestId = ++acRequestId;
+  clearTimeout(acTimer);
+  if (q.length < 2) { autocompleteList.classList.remove('open'); return; }
+  acTimer = setTimeout(async () => {
+    try {
+      const response = await fetch(`${API}/api/skills?q=${encodeURIComponent(q)}&limit=10`);
+      const data = await response.json();
+      if (requestId !== acRequestId || skillInput.value.trim() !== q) return;
+      const matches = data.skills || [];
+      const byUri = new Map(state.allSkills.map(s => [s.uri, s]));
+      matches.forEach(s => byUri.set(s.uri, s));
+      state.allSkills = [...byUri.values()];
+      renderAutocomplete(matches, q);
+    } catch (e) {
+      if (requestId === acRequestId) autocompleteList.classList.remove('open');
+      console.warn('Skill search failed', e);
+    }
+  }, 120);
+});
+
+skillInput.addEventListener('keydown', (e) => {
+  const items = autocompleteList.querySelectorAll('.autocomplete-item');
+  if (e.key === 'ArrowDown') { acIndex = Math.min(acIndex + 1, items.length - 1); highlightAC(items); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { acIndex = Math.max(acIndex - 1, -1); highlightAC(items); e.preventDefault(); }
+  else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (acIndex >= 0 && items[acIndex]) items[acIndex].click();
+    else if (skillInput.value.trim()) addSkillFromText(skillInput.value.trim());
+  }
+  else if (e.key === 'Escape') autocompleteList.classList.remove('open');
+  else if (e.key === ',') { e.preventDefault(); addSkillFromText(skillInput.value.replace(',','').trim()); }
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.skill-input-wrapper')) autocompleteList.classList.remove('open');
+});
+
+function highlightAC(items) {
+  items.forEach((it, i) => it.classList.toggle('selected', i === acIndex));
+}
+
+function renderAutocomplete(matches, q) {
+  acIndex = -1;
+  if (!matches.length) { autocompleteList.classList.remove('open'); return; }
+  autocompleteList.innerHTML = matches.map(s => {
+    const safeLabel = escapeHtml(s.label);
+    const safeQuery = escapeHtml(q);
+    const hl = safeLabel.replace(new RegExp(`(${escapeRe(safeQuery)})`, 'gi'), '<strong>$1</strong>');
+    return `<div class="autocomplete-item" data-uri="${escapeHtml(s.uri)}" data-label="${safeLabel}">
+      ${hl}<span class="autocomplete-type">${escapeHtml(s.type || '')}</span>
+    </div>`;
+  }).join('');
+  autocompleteList.querySelectorAll('.autocomplete-item').forEach(item => {
+    item.addEventListener('click', () => selectSkill(item.dataset.uri, item.dataset.label));
+  });
+  autocompleteList.classList.add('open');
+}
+
+function selectSkill(uri, label) {
+  if (state.skills.find(s => s.uri === uri)) { skillInput.value = ''; autocompleteList.classList.remove('open'); return; }
+  state.skills.push({ uri, label });
+  renderSkillTags();
+  skillInput.value = '';
+  autocompleteList.classList.remove('open');
+}
+
+function addSkillFromText(text) {
+  if (!text) return;
+  const found = state.allSkills.find(s => s.label.toLowerCase() === text.toLowerCase());
+  if (found) { selectSkill(found.uri, found.label); return; }
+  // Add as freetext if not found
+  if (!state.skills.find(s => s.label.toLowerCase() === text.toLowerCase())) {
+    state.skills.push({ uri: '', label: text });
+    renderSkillTags();
+  }
+  skillInput.value = '';
+}
+
+function renderSkillTags() {
+  const container = document.getElementById('skill-tags-container');
+  const existing = container.querySelectorAll('.skill-tag');
+  existing.forEach(t => t.remove());
+  state.skills.forEach((s, i) => {
+    const tag = document.createElement('div');
+    tag.className = 'skill-tag';
+    tag.innerHTML = `${escapeHtml(s.label)} <span class="remove" onclick="removeSkill(${i})">×</span>`;
+    container.insertBefore(tag, skillInput);
+  });
+}
+
+function removeSkill(i) {
+  state.skills.splice(i, 1);
+  renderSkillTags();
+}
+
+function clearSkills() {
+  state.skills = [];
+  renderSkillTags();
+  document.getElementById('match-results').innerHTML = '';
+  document.getElementById('match-stats').classList.add('hidden');
+  document.getElementById('match-empty').style.display = '';
+}
+
+function loadSampleSkills() {
+  const samples = ['python', 'machine learning', 'data analysis', 'sql', 'project management'];
+  state.skills = [];
+  samples.forEach(s => {
+    const found = state.allSkills.find(sk => sk.label.toLowerCase().includes(s));
+    if (found) state.skills.push({ uri: found.uri, label: found.label });
+    else state.skills.push({ uri: '', label: s });
+  });
+  renderSkillTags();
+}
+
+// ============================================================
+// Tab 1: Recommend
+// ============================================================
+async function runRecommend() {
+  if (!state.skills.length) {
+    showAlert('match-results', state.lang === 'ar' ? 'أدخل مهارة واحدة على الأقل' : 'Please enter at least one skill.', 'warning');
+    return;
+  }
+  const btn = document.getElementById('recommend-btn');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  document.getElementById('match-results').innerHTML = '';
+  document.getElementById('match-empty').style.display = 'none';
+  document.getElementById('match-stats').classList.add('hidden');
+
+  try {
+    const payload = {
+      skills: state.skills.map(s => s.uri || s.label),
+      top_k: 10,
+      explain: true
+    };
+    const r = await fetch(`${API}/api/recommend`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const data = await r.json();
+    if (data.error) { showAlert('match-results', data.error, 'error'); return; }
+    renderResults(data.results, data.unknown_skills || []);
+  } catch (e) {
+    showAlert('match-results', (state.lang === 'ar' ? 'خطأ في الاتصال: ' : 'Connection error: ') + e.message, 'error');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+function renderResults(results, unknownSkills = []) {
+  const container = document.getElementById('match-results');
+  const unknownNote = unknownSkills.length
+    ? `<div class="text-muted text-small">${state.lang==='ar'?'مهارات لم يتعرف عليها قاموس ESCO: ':'Not recognized in ESCO: '}${unknownSkills.map(escapeHtml).join(', ')}</div>`
+    : '';
+  if (!results || !results.length) {
+    container.innerHTML = unknownNote + `<div class="empty-state"><div class="icon">😕</div><p>${state.lang==='ar'?'لم يتم العثور على وظائف تشترك مع مهاراتك':'No occupations share enough of your skills.'}</p></div>`;
+    return;
+  }
+
+  // Stats
+  const statsEl = document.getElementById('match-stats');
+  const topMatch = results[0];
+  statsEl.innerHTML = `
+    <div class="stat-pill">${state.lang==='ar'?'درجة توافق المهارات':'Skill Match Score'}: <strong>${Math.round(topMatch.match_pct)}%</strong></div>
+    <div class="stat-pill">${state.lang==='ar'?'النتائج':'Results'}: <strong>${results.length}</strong></div>
+    <div class="stat-pill">${state.lang==='ar'?'العائلة المهنية':'Career Family'}: <strong>${topMatch.career_family}</strong></div>
+    <div class="stat-pill">${state.lang==='ar'?'نطاق راتب اصطناعي':'Synthetic Salary Band'}: <strong>${topMatch.salary_band?.band_label||'N/A'}</strong></div>
+  `;
+  statsEl.classList.remove('hidden');
+
+  container.innerHTML = unknownNote + results.map(r => buildResultCard(r)).join('');
+}
+
+function buildResultCard(r) {
+  const matchPct = Math.round(r.match_pct);
+  const gapPct = Math.round(r.skill_gap_pct);
+  const matchedSkills = (r.matching_skills || []).slice(0, 6).map(s => `<span class="skill-chip">${escapeHtml(s.label)}</span>`).join('');
+  const missingSkills = (r.missing_essential || []).slice(0, 5).map(s => `<span class="skill-chip missing">${escapeHtml(s)}</span>`).join('');
+
+  const learningPath = (r.learning_path || []).slice(0, 5).map(step => `
+    <div class="learning-step">
+      <div class="step-num">${step.step}</div>
+      <div class="step-text">
+        <strong>${escapeHtml(step.skill_label)}</strong>
+        <span class="step-priority ${step.priority}">${step.priority}</span>
+      </div>
+    </div>
+  `).join('');
+
+  const similarJobs = (r.similar_jobs || []).slice(0, 3).map(j => `
+    <div class="similar-job-item">
+      <span>${escapeHtml(j.label)}</span>
+      <span class="sim-score">${Math.round((j.similarity||0)*100)}%</span>
+    </div>
+  `).join('');
+
+  const xaiText = r.xai_explanation?.explanation_text || '';
+
+  return `
+  <div class="result-card" onclick="toggleExpand(this)">
+    <div class="result-header">
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div class="result-rank">${r.rank}</div>
+        <div>
+          <div class="result-title">${escapeHtml(r.occupation_label)}</div>
+          <div class="result-family">🏢 ${escapeHtml(r.career_family)}</div>
+        </div>
+      </div>
+      <div><div class="match-pct">${matchPct}%</div><div class="text-small text-muted">${state.lang==='ar'?'درجة توافق المهارات':'Skill Match Score'}</div>${r.recommendation_strength === 'weak' ? `<div class="text-small" style="color:#856404">${state.lang==='ar'?'اقتراح ضعيف الصلة':'Weakly related'}</div>` : ''}</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:${matchPct}%"></div></div>
+    </div>
+    <div class="result-body">
+      ${matchedSkills ? `<div class="detail-label">${state.lang==='ar'?'مهاراتك المطابقة':'Your Matching Skills'}</div><div class="result-skills">${matchedSkills}</div>` : ''}
+      ${missingSkills ? `<div class="detail-label mt-1">${state.lang==='ar'?'مهارات مطلوبة ناقصة':'Missing Required Skills'}</div><div class="result-skills">${missingSkills}</div>` : ''}
+
+      <div class="result-detail">
+        ${xaiText ? `<div class="detail-section">
+          <div class="detail-label">🤖 ${state.lang==='ar'?'لماذا هذه الوظيفة؟':'Why This Job?'}</div>
+          <div class="xai-text">${escapeHtml(xaiText)}</div>
+        </div>` : ''}
+
+        ${r.salary_band ? `<div class="detail-section">
+          <div class="detail-label">💰 ${state.lang==='ar'?'نطاق راتب اصطناعي للتوضيح، وليس توقعًا سوقيًا':'Synthetic salary band; not a market estimate'}</div>
+          <div class="salary-band">💰 ${escapeHtml(r.salary_band.band_label||'')}</div>
+        </div>` : ''}
+
+        ${learningPath ? `<div class="detail-section">
+          <div class="detail-label">📚 ${state.lang==='ar'?'مسار التعلم':'Learning Path'}</div>
+          ${learningPath}
+        </div>` : ''}
+
+        ${similarJobs ? `<div class="detail-section">
+          <div class="detail-label">🔗 ${state.lang==='ar'?'وظائف مشابهة':'Similar Jobs'}</div>
+          ${similarJobs}
+        </div>` : ''}
+
+        ${r.description ? `<div class="detail-section">
+          <div class="detail-label">📝 ${state.lang==='ar'?'وصف الوظيفة':'Job Description'}</div>
+          <p class="text-small text-muted">${escapeHtml(r.description)}</p>
+        </div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleExpand(card) {
+  card.classList.toggle('expanded');
+}
+
+// ============================================================
+
+// Tab 2: Skill Gap
+// ============================================================
+let occSearchTimeout = null;
+
+function searchOccupations() {
+  const input = document.getElementById('occ-search');
+  const q = input.value.trim();
+  clearTimeout(occSearchTimeout);
+
+  if (q.length < 2) {
+    document.getElementById('occ-dropdown').classList.remove('open');
+    return;
+  }
+
+  occSearchTimeout = setTimeout(async () => {
+    try {
+      const r = await fetch(`${API}/api/occupations?q=${encodeURIComponent(q)}&limit=12`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
+      renderOccDropdown(data.occupations || []);
+    } catch (e) {
+      console.error('Occupation search failed:', e);
+      document.getElementById('occ-dropdown').classList.remove('open');
+    }
+  }, 250);
+}
+
+function renderOccDropdown(occs) {
+  const dd = document.getElementById('occ-dropdown');
+
+  if (!occs.length) {
+    dd.classList.remove('open');
+    dd.innerHTML = '';
+    return;
+  }
+
+  dd.innerHTML = occs.map(o => {
+    const uri = encodeURIComponent(o.uri || '');
+    const label = encodeURIComponent(o.label || '');
+    const family = encodeURIComponent(o.career_family || '');
+
+    return `
+      <div class="autocomplete-item"
+           onclick="selectOccupation(decodeURIComponent('${uri}'),decodeURIComponent('${label}'),decodeURIComponent('${family}'))">
+        <strong>${escapeHtml(o.label || '')}</strong>
+        <span class="autocomplete-type">${escapeHtml(o.career_family || '')}</span>
+      </div>`;
+  }).join('');
+
+  dd.classList.add('open');
+}
+
+function selectOccupation(uri, label, family) {
+  state.selectedOccUri = uri;
+  state.selectedOccLabel = label;
+
+  document.getElementById('occ-search').value = label;
+  document.getElementById('occ-dropdown').classList.remove('open');
+
+  const chip = document.getElementById('selected-occ-chip');
+  chip.textContent = family ? `${label} ? ${family}` : label;
+
+  document.getElementById('selected-occ-display').classList.remove('hidden');
+  document.getElementById('gap-alerts').innerHTML = '';
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#occ-search') && !e.target.closest('#occ-dropdown')) {
+    document.getElementById('occ-dropdown').classList.remove('open');
+  }
+});
+
+async function runGapAnalysis() {
+  const alerts = document.getElementById('gap-alerts');
+  alerts.innerHTML = '';
+
+  if (!state.selectedOccUri) {
+    showAlert(
+      'gap-alerts',
+      state.lang === 'ar' ? '???? ????? ?????' : 'Please select an occupation first.',
+      'warning'
+    );
+    return;
+  }
+
+  const skillParams = (state.skills || [])
+    .map(s => s.uri || s.label)
+    .filter(Boolean)
+    .join(',');
+
+  document.getElementById('gap-empty').style.display = 'none';
+
+  try {
+    const url = `${API}/api/gap?occ=${encodeURIComponent(state.selectedOccUri)}&skills=${encodeURIComponent(skillParams)}`;
+    const r = await fetch(url);
+
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+
+    const data = await r.json();
+
+    if (data.error) {
+      throw new Error(data.error);
+    }
+
+    renderGapResults(data);
+  } catch (e) {
+    console.error('Gap analysis failed:', e);
+    showAlert(
+      'gap-alerts',
+      state.lang === 'ar' ? 'حدث خطأ أثناء تحليل فجوة المهارات.' : 'Error while analysing the skill gap.',
+      'error'
+    );
+  }
+}
+
+
+function renderGapResults(data) {
+  const ar = state.lang === 'ar';
+  const el = document.getElementById('gap-results');
+
+  el.classList.remove('hidden');
+
+  const match = Number(data.match_pct || 0);
+  const gap = Number(data.gap_pct || 0);
+
+  document.getElementById('gap-metrics').innerHTML = `
+    <div class="gap-metric">
+      <div class="gap-metric-value">${Math.round(match)}%</div>
+      <div class="gap-metric-label">${ar ? '\u0646\u0633\u0628\u0629 \u0627\u0644\u062a\u0637\u0627\u0628\u0642' : 'Match Rate'}</div>
+    </div>
+    <div class="gap-metric">
+      <div class="gap-metric-value">${data.matched_count ?? 0}</div>
+      <div class="gap-metric-label">${ar ? '\u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a \u0627\u0644\u0645\u062a\u0637\u0627\u0628\u0642\u0629' : 'Matched Skills'}</div>
+    </div>
+    <div class="gap-metric">
+      <div class="gap-metric-value">${data.total_required ?? 0}</div>
+      <div class="gap-metric-label">${ar ? '\u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629' : 'Required Skills'}</div>
+    </div>
+    <div class="gap-metric">
+      <div class="gap-metric-value">${Math.round(gap)}%</div>
+      <div class="gap-metric-label">${ar ? '\u0641\u062c\u0648\u0629 \u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a' : 'Skill Gap'}</div>
+    </div>
+  `;
+
+  const path = data.learning_path || [];
+
+  document.getElementById('gap-learning-path').innerHTML =
+    path.map(step => `
+      <li class="path-item">
+        <div class="path-step-num">${escapeHtml(String(step.step ?? ''))}</div>
+        <div>
+          <div class="path-skill-name">${escapeHtml(step.skill_label || '')}</div>
+          <div class="path-skill-meta">
+            <span class="step-priority">${escapeHtml(step.priority || '')}</span>
+            ${step.reason ? escapeHtml(step.reason) : ''}
+          </div>
+        </div>
+      </li>
+    `).join('') ||
+    `<li class="text-muted text-small">${ar ? '\u0644\u0627 \u062a\u0648\u062c\u062f \u0645\u0647\u0627\u0631\u0627\u062a \u0646\u0627\u0642\u0635\u0629.' : 'No missing skills found.'}</li>`;
+
+  const essential = data.essential_missing || [];
+  document.getElementById('gap-missing-essential').innerHTML =
+    essential.map(skill =>
+      `<span class="skill-chip missing">${escapeHtml(skill.label || skill)}</span>`
+    ).join('') ||
+    `<span class="text-muted text-small">${ar ? '\u0644\u0627 \u062a\u0648\u062c\u062f \u0645\u0647\u0627\u0631\u0627\u062a \u0623\u0633\u0627\u0633\u064a\u0629 \u0646\u0627\u0642\u0635\u0629.' : 'No missing essential skills.'}</span>`;
+
+  const optional = data.optional_missing || [];
+  document.getElementById('gap-missing-optional').innerHTML =
+    optional.map(skill =>
+      `<span class="skill-chip optional">${escapeHtml(skill.label || skill)}</span>`
+    ).join('') ||
+    `<span class="text-muted text-small">${ar ? '\u0644\u0627 \u062a\u0648\u062c\u062f \u0645\u0647\u0627\u0631\u0627\u062a \u0627\u062e\u062a\u064a\u0627\u0631\u064a\u0629 \u0646\u0627\u0642\u0635\u0629.' : 'No missing optional skills.'}</span>`;
+}
+// ============================================================
+// // Tab 3: Resume
+// ============================================================
+async function runResumeParse() {
+  const text = document.getElementById('cv-textarea').value.trim();
+  if (!text) {
+    showAlert('resume-results', state.lang==='ar'?'أدخل نص السيرة الذاتية':'Please paste your CV text.', 'warning');
+    return;
+  }
+  const btn = document.getElementById('parse-btn');
+  btn.classList.add('loading'); btn.disabled = true;
+  document.getElementById('resume-empty').style.display = 'none';
+
+  try {
+    const r = await fetch(`${API}/api/resume`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({text}) });
+    const data = await r.json();
+    if (data.error) { showAlert('resume-results', data.error, 'error'); return; }
+    state.extractedSkills = data.matched_skills || [];
+    renderResumeResults(data);
+  } catch(e) {
+    showAlert('resume-results', 'Error: '+e.message, 'error');
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+
+function renderResumeResults(data) {
+  const el = document.getElementById('resume-results');
+  el.classList.remove('hidden');
+  document.getElementById('resume-summary').innerHTML =
+    `✅ ${state.lang==='ar'?'تم استخراج':'Extracted'} <strong>${data.skill_count}</strong> ${state.lang==='ar'?'مهارة':'skills'} ${state.lang==='ar'?'من سيرتك الذاتية':'from your CV'}. ${state.lang==='ar'?'الأقسام المكتشفة:':'Sections found:'} ${(data.sections_found||[]).join(', ')||'—'}`;
+
+  const grid = document.getElementById('extracted-skills-grid');
+  grid.innerHTML = (data.matched_skills||[]).slice(0,40).map(s => `
+    <div class="extracted-skill-card">
+      <div class="extracted-skill-name">${escapeHtml(s.label)}</div>
+      <span class="match-badge ${s.match_type}">${s.match_type === 'fuzzy' ? (state.lang==='ar'?'مطابقة قريبة':'Near label match') : s.match_type === 'esco_alias' ? (state.lang==='ar'?'اسم بديل موثق من ESCO':'ESCO alternative label') : (state.lang==='ar'?'مطابقة حرفية':'Exact label match')}</span>
+    </div>
+  `).join('');
+}
+
+function useExtractedSkills() {
+  if (!state.extractedSkills.length) return;
+  state.skills = state.extractedSkills.slice(0, 20).map(s => ({ uri: s.uri, label: s.label }));
+  renderSkillTags();
+  switchTab('tab-match');
+}
+
+function loadSampleCV() {
+  document.getElementById('cv-textarea').value = `John Smith — Software Engineer
+
+SUMMARY
+Experienced software engineer with 5 years building data pipelines and machine learning models. 
+Strong background in Python, SQL, and cloud-based data infrastructure.
+
+SKILLS
+Python, R, SQL, TensorFlow, scikit-learn, data analysis, statistical modelling,
+machine learning, deep learning, project management, agile, communication,
+teamwork, problem solving, Microsoft Excel, Tableau, data visualisation
+
+EXPERIENCE
+Data Scientist — Acme Analytics (2020–2024)
+- Built machine learning models for customer churn prediction (Python, scikit-learn)
+- Performed data analysis and visualisation using Python and Tableau  
+- Collaborated with cross-functional teams on product development
+- Applied statistical modelling and A/B testing to improve business decisions
+
+Junior Developer — TechCorp (2018–2020)
+- Developed backend APIs using Python and SQL databases
+- Participated in agile sprints and code reviews
+
+EDUCATION
+BSc Computer Science — State University, 2018
+`;
+}
+
+// ============================================================
+// Tab 4: Market Insights
+// ============================================================
+async function loadInsights() {
+  try {
+    const r = await fetch(`${API}/api/insights`);
+    const data = await r.json();
+    renderInsights(data);
+    state.insightsLoaded = true;
+  } catch(e) {
+    document.getElementById('insights-loading').innerHTML = `<div class="icon">❌</div><p>Error loading insights: ${e.message}</p>`;
+  }
+}
+
+function renderInsights(data) {
+  document.getElementById('insights-loading').classList.add('hidden');
+  document.getElementById('insights-content').classList.remove('hidden');
+
+  // Stats
+  document.getElementById('insights-stats').innerHTML = `
+    <div class="stat-pill">${state.lang==='ar'?'إجمالي الوظائف':'Total Occupations'}: <strong>${data.total_occupations||0}</strong></div>
+    <div class="stat-pill">${state.lang==='ar'?'إجمالي المهارات':'Total Skills'}: <strong>${data.total_skills||0}</strong></div>
+    <div class="stat-pill">${state.lang==='ar'?'مجموعات K-Means':'K-Means Clusters'}: <strong>${(data.clusters||[]).length}</strong></div>
+  `;
+
+  // Top skills bar chart
+  const topSkills = (data.top_skills||[]).slice(0,15);
+  const maxFreq = topSkills[0]?.frequency || 1;
+  document.getElementById('top-skills-chart').innerHTML = topSkills.map(s => `
+    <div class="bar-row">
+      <div class="bar-label" title="${escapeHtml(s.label)}">${escapeHtml(s.label)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(s.frequency/maxFreq*100)}%"></div></div>
+      <div class="bar-count">${s.frequency}</div>
+    </div>
+  `).join('');
+
+  // Career family chart
+  const families = (data.career_families||[]).slice(0,10);
+  const maxFam = families[0]?.count || 1;
+  document.getElementById('family-chart').innerHTML = families.map(f => `
+    <div class="bar-row">
+      <div class="bar-label" title="${escapeHtml(f.family)}">${escapeHtml(f.family)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(f.count/maxFam*100)}%"></div></div>
+      <div class="bar-count">${f.count}</div>
+    </div>
+  `).join('');
+
+  // Clusters
+  const clusterColors = ['#1a7a52','#2ea86e','#4ecb8e','#0a5c3a','#56ab91','#3d9970','#27ae60','#16a085','#2980b9','#8e44ad'];
+  document.getElementById('cluster-list').innerHTML = (data.clusters||[]).map((c,i) => `
+    <div class="cluster-item">
+      <div class="cluster-dot" style="background:${clusterColors[i%clusterColors.length]}"></div>
+      <div class="cluster-name">${escapeHtml(c.label)} (Cluster ${c.cluster_id})</div>
+      <div class="cluster-size">${c.size} ${state.lang==='ar'?'وظيفة':'jobs'}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// Utilities
+// ============================================================
+function showAlert(containerId, msg, type = 'info') {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const a = document.createElement('div');
+  a.className = `alert alert-${type}`;
+  a.textContent = msg;
+  el.prepend(a);
+  setTimeout(() => a.remove(), 5000);
+}
+
+function escapeHtml(str) {
+  if (typeof str !== 'string') return String(str||'');
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escapeRe(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+}
+
+// ============================================================
+// Tab 7: CV Upload
+// ============================================================
+let cvFile = null;
+
+function handleCVFile(file) {
+  if (!file) return;
+  cvFile = file;
+  const info = document.getElementById('cv-file-info');
+  info.style.display = 'flex';
+  document.getElementById('cv-filename').textContent = file.name;
+  document.getElementById('cv-filesize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+  document.getElementById('cv-upload-btn').style.display = 'inline-flex';
+  document.getElementById('cv-results').style.display = 'none';
+}
+
+async function uploadCV() {
+  if (!cvFile) return;
+  const btn = document.getElementById('cv-upload-btn');
+  btn.disabled = true;
+  btn.querySelector('.btn-text').textContent = state.lang === 'ar' ? 'جاري التحليل…' : 'Analysing…';
+
+  try {
+    const formData = new FormData();
+    formData.append('cv', cvFile, cvFile.name);
+
+    const res = await fetch('/api/cv_upload', {
+      method: 'POST',
+      body: formData
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      showAlert('cv-alerts', err.error || 'Error uploading file', 'error');
+      return;
+    }
+
+    const data = await res.json();
+    renderCVResults(data);
+
+  } catch(e) {
+    showAlert('cv-alerts', state.lang === 'ar' ? 'حدث خطأ، حاول مرة أخرى' : 'Upload failed, try again.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.querySelector('.btn-text').textContent = state.lang === 'ar' ? '🔍 استخرج المهارات ورشح وظائف' : '🔍 Extract Skills & Recommend Jobs';
+  }
+}
+
+function renderCVResults(data) {
+  const ar = state.lang === 'ar';
+  document.getElementById('cv-results').style.display = 'block';
+
+  // Skills title
+  document.getElementById('cv-skills-title').textContent =
+    `${ar ? 'المهارات المستخرجة' : 'Extracted Skills'} (${data.skill_count})`;
+
+  // Skill type pills
+  document.getElementById('cv-skill-types').innerHTML =
+    (data.top_skill_types || []).map(t =>
+      `<span class="stat-pill"><strong>${t.count}</strong> ${escapeHtml(t.type)}</span>`
+    ).join('');
+
+  // Skills grid
+  document.getElementById('cv-skills-grid').innerHTML =
+    (data.matched_skills || []).slice(0, 40).map(s => `
+      <div style="background:var(--white);border:1px solid var(--gray-100);border-radius:var(--radius-sm);padding:7px 11px;min-width:140px">
+        <div style="font-weight:600;font-size:0.85rem">${escapeHtml(s.label)}</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+          ${s.match_type === 'alias' ? (ar ? 'مطابقة عبر اسم شائع' : 'Common name match') : s.match_type === 'esco_alias' ? (ar ? 'اسم بديل موثق من ESCO' : 'ESCO alternative label') : (ar ? 'مطابقة حرفية' : 'Exact label match')}
+        </div>
+      </div>
+    `).join('') || `<span class="text-muted">${ar ? 'لم يتم العثور على مهارات' : 'No skills found'}</span>`;
+
+  // Recommendations
+  const recs = data.recommendations || [];
+  document.getElementById('cv-recommendations').innerHTML =
+    recs.length ? recs.map(r => `
+      <div class="cv-rec-row">
+        <div class="cv-rec-rank">${r.rank}</div>
+        <div class="cv-rec-info">
+          <div class="cv-rec-title">${escapeHtml(r.occupation_label)}</div>
+          <div class="cv-rec-family">${escapeHtml(r.career_family)}</div>
+        </div>
+        <div class="cv-rec-match">${r.match_pct}%</div>
+      </div>
+    `).join('')
+    : `<div class="text-muted text-small">${ar ? 'لم يتم إيجاد توصيات' : 'No recommendations found'}</div>`;
+
+  // Text preview
+  document.getElementById('cv-text-preview').textContent = data.raw_text_preview || '';
+}
+
+function toggleCVPreview() {
+  const el = document.getElementById('cv-text-preview');
+  const toggle = document.getElementById('cv-preview-toggle');
+  const ar = state.lang === 'ar';
+  if (el.style.display === 'none') {
+    el.style.display = 'block';
+    toggle.textContent = ar ? '▲ إخفاء' : '▲ Hide';
+  } else {
+    el.style.display = 'none';
+    toggle.textContent = ar ? '▼ إظهار' : '▼ Show';
+  }
+}
+
+// Drag & drop support
+const dropZone = document.getElementById('cv-drop-zone');
+if (dropZone) {
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) handleCVFile(file);
+  });
+}
+
+// ============================================================
+// Tab 6: Career Path
+// ============================================================
+async function loadCareerOccupations() {
+  try {
+    const r = await fetch(`${API}/api/occupations?limit=1000`);
+    const data = await r.json();
+    const sel = document.getElementById('career-occ-select');
+    sel.innerHTML = '<option value="">-- اختر وظيفة --</option>' +
+      (data.occupations || []).map(o =>
+        `<option value="${escapeHtml(o.uri)}">${escapeHtml(o.label)} (${escapeHtml(o.career_family)})</option>`
+      ).join('');
+    state.careerOccLoaded = true;
+  } catch(e) {}
+}
+
+async function runCareerPath() {
+  const occUri = document.getElementById('career-occ-select').value;
+  if (!occUri) return;
+
+  const btn = document.getElementById('career-path-btn');
+  btn.disabled = true;
+  btn.querySelector('.btn-text').textContent = state.lang === 'ar' ? 'جاري التحليل…' : 'Analysing…';
+
+  try {
+    const res = await fetch('/api/career_path', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ skills: state.skills.map(s => s.label), occupation_uri: occUri })
+    });
+    const data = await res.json();
+    renderCareerPath(data);
+  } catch(e) {
+    showAlert('career-alerts', state.lang === 'ar' ? 'حدث خطأ، حاول مرة أخرى' : 'Error, please try again.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.querySelector('.btn-text').textContent = state.lang === 'ar' ? '🗺️ ابدأ المسار' : '🗺️ Show Path';
+  }
+}
+
+function renderCareerPath(data) {
+  if (!data || data.error) return;
+
+  const ar = state.lang === 'ar';
+
+  // Progress bar
+  document.getElementById('career-progress-wrap').style.display = 'block';
+  document.getElementById('career-progress-bar').style.width = data.progress_pct + '%';
+  document.getElementById('career-progress-label').textContent =
+    `${data.progress_pct}% — ${data.skills_have} / ${data.skills_total} ${ar ? 'مهارة' : 'skills'}`;
+
+  // Summary
+  document.getElementById('career-summary').textContent = data.summary;
+  document.getElementById('career-target-title').textContent =
+    `${ar ? 'الهدف:' : 'Target:'} ${data.target_occupation}`;
+  document.getElementById('career-family-badge').textContent = data.career_family;
+
+  // Milestones
+  const msContainer = document.getElementById('career-milestones');
+  msContainer.innerHTML = data.milestones.map(m => `
+    <div class="milestone ${m.done ? 'done' : ''}">
+      <div class="milestone-dot">${m.done ? '✓' : ''}</div>
+      <div class="milestone-info">
+        <div class="milestone-label">${escapeHtml(m.label)}</div>
+        <div class="milestone-pct">${m.pct}%</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Already have
+  const haveEl = document.getElementById('career-have-skills');
+  haveEl.innerHTML = (data.already_have || []).map(s =>
+    `<span class="skill-chip matched">${escapeHtml(s.label)}</span>`
+  ).join('') || `<span class="text-muted text-small">${ar ? 'لا توجد مهارات مطابقة بعد' : 'No matching skills yet'}</span>`;
+
+  // Stages
+  const stagesEl = document.getElementById('career-stages');
+  stagesEl.innerHTML = data.stages.map(stage => `
+    <div class="career-stage">
+      <div class="stage-header">
+        <div class="stage-num">${stage.stage}</div>
+        <div>
+          <div class="stage-title">${escapeHtml(stage.title)}</div>
+          <div class="stage-desc text-small text-muted">${escapeHtml(stage.description)}</div>
+        </div>
+      </div>
+      <div class="stage-skills">
+        ${stage.skills.map(s => `
+          <div class="stage-skill-item">
+            <div class="stage-skill-name">${escapeHtml(s.label)}</div>
+            <div class="stage-skill-meta text-small text-muted">
+              ${s.reuse_level ? escapeHtml(s.reuse_level) : ''} ${s.importance > 0 ? '· imp: ' + (s.importance * 100).toFixed(1) + '%' : ''}
+            </div>
+          </div>
+        `).join('')}
+        ${stage.skills.length === 0 ? `<span class="text-muted text-small">${ar ? 'لا توجد مهارات في هذه المرحلة' : 'No skills in this stage'}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>

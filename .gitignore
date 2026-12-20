@@ -1,0 +1,23 @@
+# Model and feature caches (large, rebuilt on first run)
+cache/
+*.pkl
+
+# ESCO data files are not distributed with this repository
+data/*.csv
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local backups
+*.before_*
